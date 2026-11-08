@@ -176,7 +176,13 @@ async function init() {
 
     $('#cancelPairing').on('click', () => {
         console.log('Cancelling pairing');
-        window.location.reload();
+        device.cancelPair();
+        // Back to the saved remote if there is one, otherwise rescan
+        if (device.hasValidCredentials()) {
+            appState.transition(States.CONNECTING, { credentials: device.getActiveCredentials() });
+        } else {
+            appState.transition(States.SCANNING);
+        }
     });
 
     // Note: pairButton click handler is set up in events.js when entering pairing state

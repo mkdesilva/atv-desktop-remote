@@ -671,7 +671,8 @@ async function startPairing(deviceName) {
 // Subscribe to state changes that need action
 appState.on(States.SCANNING, () => {
     device.scan().then(devices => {
-        views.createDevicePicker(devices);
+        // A late scan must not replace the pairing screen
+        if (appState.state === States.SCANNING) views.createDevicePicker(devices);
     });
 });
 
@@ -680,7 +681,10 @@ appState.on(States.PAIRING_1, (data) => {
     setupPairingHandlers();
 
     if (data.device) {
-        device.startPair(data.device).catch(err => {
+        device.startPair(data.device).then(() => {
+            // Cancelled while connecting; don't leave the code up on the TV
+            if (appState.state !== States.PAIRING_1) device.cancelPair();
+        }).catch(err => {
             console.error('Start pairing failed:', err);
             views.setStatus(`Could not start pairing: ${err.message}`);
         });

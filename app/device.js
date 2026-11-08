@@ -165,6 +165,9 @@ async function startPair(deviceString) {
     }
     const ip = match[1];
 
+    // A leftover session keeps the TV in pairing mode and blocks a new one
+    cancelPair();
+
     // Ask the IP directly; fall back to a full scan if it doesn't answer
     const device = await lookupByIp(ip)
         || (await scanAppleTVs(5000)).find(d => d.address === ip);
@@ -180,6 +183,17 @@ async function startPair(deviceString) {
     pairingSession._device = device;
 
     return { phase: 1, protocol: 'Companion' };
+}
+
+/**
+ * Drop any in-progress pairing. Closing the socket dismisses the code on the TV.
+ */
+function cancelPair() {
+    if (pairingSession && pairingSession._companionProtocol) {
+        pairingSession._companionProtocol.close();
+    }
+    pairingSession = null;
+    pairingDevice = null;
 }
 
 /**
@@ -585,6 +599,7 @@ module.exports = {
 
     // Pairing
     startPair,
+    cancelPair,
     finishPair1,
     finishPair2,
 

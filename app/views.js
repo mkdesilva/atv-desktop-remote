@@ -142,6 +142,8 @@ function createDevicePicker(devices) {
     $('#pairStepNum').html('1');
     $('#pairProtocolName').html('Companion');
     $('#pairingElements').show();
+    $('#results').show();
+    $('#pairCodeElements').hide();
 
     const options = devices.map(el => ({ id: el, text: el }));
     options.unshift({ id: '', text: 'Select a device to pair' });
