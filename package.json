@@ -1,6 +1,6 @@
 {
     "name": "atv-mac-remote",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "main": "app/main.js",
     "description": "ATV Remote",
     "productName": "ATV Remote",
