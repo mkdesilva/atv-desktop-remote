@@ -104,6 +104,11 @@ function setupIPC() {
             _origConsoleLog.apply(console, args);
             ipcRenderer.invoke('rendererLog', _util.format(...args)).catch(() => {});
         };
+        const _origConsoleError = console.error;
+        console.error = function(...args) {
+            _origConsoleError.apply(console, args);
+            ipcRenderer.invoke('rendererLog', 'ERROR ' + _util.format(...args)).catch(() => {});
+        };
     }
 
     ipcRenderer.on('shortcutWin', () => {
@@ -692,7 +697,7 @@ appState.on(States.PAIRING_1, (data) => {
 });
 
 appState.on(States.CONNECTING, (data) => {
-    if (data.credentials) {
+    if (data.credentials && !data.retry) {
         device.connectWithRetry(data.credentials).catch(err => {
             console.error('Connection failed after retries');
             // State machine already transitioned to SCANNING

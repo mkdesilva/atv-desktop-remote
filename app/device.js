@@ -353,6 +353,13 @@ async function connect(credentials, isRetry = false) {
     };
     let device = credentials.device;
 
+    // The Companion port changes when the TV restarts. atv-js only rediscovers
+    // it over multicast, which some networks drop, so ask the IP directly.
+    if (device) {
+        const fresh = await lookupByIp(device.address);
+        if (fresh) device = { ...device, port: fresh.port };
+    }
+
     // If device info not stored in credentials, we need to scan
     if (!device) {
         const devices = await scanAppleTVs(5000);
@@ -404,10 +411,14 @@ async function connectWithRetry(credentials) {
     } catch (err) {
         console.error('Connection failed:', err.message);
 
+        // User moved on (cancelled, picked another device); drop this attempt
+        if (appState.state !== States.CONNECTING) throw err;
+
         if (appState.shouldRetryConnection()) {
             console.log(`Retrying connection (attempt ${appState.connectRetries + 1})...`);
-            // Stay in CONNECTING state (increments retry counter)
-            appState.transition(States.CONNECTING, { credentials });
+            // Stay in CONNECTING state (increments retry counter); retry flag
+            // stops the CONNECTING listener from starting a second chain
+            appState.transition(States.CONNECTING, { credentials, retry: true });
 
             await new Promise(resolve => setTimeout(resolve, CONNECT_RETRY_DELAY));
             return connectWithRetry(credentials);
