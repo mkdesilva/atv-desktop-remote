@@ -7,6 +7,7 @@
     "build": {
         "productName": "ATV Remote",
         "appId": "com.mkdesilva.atvremote",
+        "afterPack": "build/rotate_uuid.js",
         "mac": {
             "category": "public.app-category.utilities",
             "identity": "Mihindu Kirahandi de Silva (4TFEU94KP6)",
