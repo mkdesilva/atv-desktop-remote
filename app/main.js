@@ -254,9 +254,10 @@ function createWindow() {
         })
         
         ipcMain.handle('closeInputOpenRemote', (event, arg) => {
-            console.log('closeInputOpenRemote');
-            win.webContents.send('keyboardWindowClosed');
-            showWindow();
+            console.log('closeInputOpenRemote', arg || '');
+            // 'focus-lost' = the Apple TV text field went away, so there's
+            // nothing to suppress: leave auto-keyboard primed for the next one.
+            showWindow({ userDismissed: arg !== 'focus-lost' });
         })
         ipcMain.handle('openInputWindow', (event, arg) => {
             console.log('openInputWindow');
@@ -290,7 +291,14 @@ function createWindow() {
     })
 }
 
-function showWindow() {
+function showWindow({ userDismissed = true } = {}) {
+    // Every path that dismisses the keyboard window (Escape/Enter, the close
+    // button, clicking away or on the tray icon) lands here. Tell the remote
+    // first so auto-keyboard doesn't reopen it while the Apple TV text field
+    // is still focused. Must be sent before mb.showWindow() fires 'windowShow'.
+    if (userDismissed && secondWindow.isVisible()) {
+        win.webContents.send('keyboardWindowClosed');
+    }
     secondWindow.hide();
     try {
         app.show();

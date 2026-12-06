@@ -87,7 +87,7 @@
                 $(".large-text-input-wrapper").removeClass("good").addClass("bad");
                 kbFocusLostCount++;
                 if (localStorage.getItem('autoKeyboard') !== 'false' && kbFocusLostCount >= 2) {
-                    ipcRenderer.invoke('closeInputOpenRemote');
+                    ipcRenderer.invoke('closeInputOpenRemote', 'focus-lost');
                     windowOpened = false;
                     if (kbFocusInterval) clearInterval(kbFocusInterval);
                 }

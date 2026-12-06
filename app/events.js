@@ -151,7 +151,9 @@ function setupIPC() {
 
     ipcRenderer.on('keyboardWindowClosed', () => {
         autoKeyboardPrimed = false;
-        autoKeyboardJustClosed = true;
+        // If polling is already running (remote stayed open), unpriming is
+        // enough; otherwise make the next 'windowShow' start unprimed.
+        autoKeyboardJustClosed = !autoKeyboardInterval;
         console.log(`${_kb('🔒', 'lock')} keyboard window closed by user ${_arr} unprimed`);
     });
 
